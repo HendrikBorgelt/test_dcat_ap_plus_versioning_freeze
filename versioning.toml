@@ -1,0 +1,19 @@
+# Which prefix and which address the schema has. Used by scripts/freeze_imports.py.
+#
+# {version} stands for the release tag, e.g. v0.1.0rc6. In a release, everything up to it is what the prefix stands for,
+# and the rest is how other profiles import the file:
+#
+#     prefixes:
+#       dp: https://HendrikBorgelt.github.io/test_dcat_ap_plus_versioning_freeze/v0.1.0rc6/
+#     imports:
+#       - dp:schema/dcat_ap_plus
+
+schema_dir = "src/dcat_ap_plus/schema"
+pages = "https://HendrikBorgelt.github.io/test_dcat_ap_plus_versioning_freeze"
+
+# Published as it is, because no other file imports it
+unversioned = ["dcat_ap_linkml"]
+
+[files.dcat_ap_plus]
+prefix = "dp"
+address = "https://HendrikBorgelt.github.io/test_dcat_ap_plus_versioning_freeze/{version}/schema/dcat_ap_plus"

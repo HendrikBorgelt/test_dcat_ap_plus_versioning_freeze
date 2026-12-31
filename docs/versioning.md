@@ -18,7 +18,7 @@ Given a version number **MODEL.REVISION.ADDITION**:
 - **REVISION** (0.1.x → 0.2.0): Making `rdf_type` on `DataGeneratingActivity` mandatory (previously recommended)
 - **MODEL** (0.x.y → 1.0.0): Restructuring the `QuantitativeAttribute` to use a different ontology alignment
 
-Versions are tagged in git (e.g. `v1.2.3`) and published as [GitHub releases](https://github.com/nfdi-de/dcat-ap-plus/releases) with changelogs.
+Versions are tagged in git (e.g. `v1.2.3`) and published as [GitHub releases](https://github.com/HendrikBorgelt/test_dcat_ap_plus_versioning_freeze/releases) with changelogs.
 
 ## Relationship to DCAT-AP versions
 
@@ -48,3 +48,37 @@ This string is **auto-generated from git tags**. Hence, it should not be edited 
 | `+913fb36` | The git commit hash |
 
 On tagged releases, the version simplifies to the clean SchemaVer string (e.g. `0.1.0`).
+
+## Versions in addresses
+
+In a release, the prefix `dp` contains the version:
+
+```yaml
+prefixes:
+  dp: https://w3id.org/nfdi-de/dcat-ap-plus/v0.1.0rc6/
+```
+
+So a prefix always stands for one fixed version. This matters because the definition of a class, and the cardinality of its slots, can change from one version to the next. For the same reason, elements without a term from another vocabulary have a new address in each release, for example `https://w3id.org/nfdi-de/dcat-ap-plus/v0.1.0rc6/SupportiveEntity`. On `main` and in the documentation of the version "dev", `dp` has no version.
+
+### Importing DCAT-AP+
+
+A profile that extends DCAT-AP+ declares the version that it builds on once, as the prefix `dp`, and imports the schema by it:
+
+```yaml
+prefixes:
+  dp: https://w3id.org/nfdi-de/dcat-ap-plus/v0.1.0rc6/
+  # and all other prefixes of dcat_ap_plus.yaml
+imports:
+  - linkml:types
+  - dp:schema/dcat_ap_plus
+```
+
+- **Copy all prefixes of the version that you import.** LinkML does not take them over reliably. Without them, some generators write `dcat:Dataset` instead of the complete address, and `gen-shacl` may not finish ([linkml#3933](https://github.com/linkml/linkml/issues/3933)).
+- **Do not use `latest` or `dev` for `dp`.** The file behind it has a version in its prefix, so the two would not fit together.
+- **Run `gen-yaml` or `gen-project` first.** They report a prefix that has different versions in two files. `gen-shacl` and `gen-pydantic` do not, and may use the wrong one.
+
+[ChemDCAT-AP](https://nfdi-de.github.io/chem-dcat-ap/) has scripts that do this, and that look for new versions of DCAT-AP+.
+
+### Making a release
+
+Push a tag such as `v0.1.0rc6`. The workflow `deploy-docs` calls `just prepare-website`, which writes the version into the prefix and generates the documentation and all other formats from that. To see the result before, run it with any version. It only writes to `docs/` and `tmp/`, to files that Git ignores.

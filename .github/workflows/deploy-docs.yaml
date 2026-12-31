@@ -59,13 +59,17 @@ jobs:
       - name: Install dependencies
         run: uv sync --dev --no-progress
 
+      # The if-conditions below make sure to select the right steps, depending
+      # on the job trigger. The others will be skipped.
+
       - name: Generate schema documentation
+        if: github.ref_type != 'tag' || github.event_name != 'push'
         run: |
           just gen-doc
 
-      # The if-conditions below make sure to select the right step, depending
-      # on the job trigger. Only one of the steps below will run at a time.
-      # The others will be skipped.
+      - name: Generate docs and schema files with the version in their prefix for a new version tag
+        if: github.ref_type == 'tag' && github.event_name == 'push'
+        run: just prepare-website "${GITHUB_REF_NAME}"
 
       - name: Check docs in pull requests with strict mode
         if: github.event_name == 'pull_request'
