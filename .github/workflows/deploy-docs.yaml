@@ -27,7 +27,7 @@ jobs:
     steps:
       # https://github.com/actions/checkout
       - name: Checkout
-        uses: actions/checkout@v6.0.2
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0  # otherwise, you will fail to push refs to dest repo
 
@@ -40,7 +40,7 @@ jobs:
 
       # https://github.com/astral-sh/setup-uv
       - name: Install uv
-        uses: astral-sh/setup-uv@v7.3.1
+        uses: astral-sh/setup-uv@v10.4.0
         with:
           python-version: 3.13
           enable-cache: true
@@ -48,7 +48,7 @@ jobs:
 
       # https://github.com/actions/setup-python
       - name: Set up Python
-        uses: actions/setup-python@v6.2.0
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: 3.13
 
@@ -58,41 +58,6 @@ jobs:
 
       - name: Install dependencies
         run: uv sync --dev --no-progress
-
-      # -----------------------------------------------------------------------
-      # VERSION FREEZE (release tags only)
-      #
-      # Versions the dcatapplus: prefix value in the working copy so that
-      # every deployed snapshot carries the version in its own namespace URI.
-      # This is required for downstream schemas (e.g. chem-dcat-ap) to freeze
-      # their dcatapplus: prefix consistently — both schemas must agree on the
-      # versioned prefix value when combined by LinkML's import resolution.
-      #
-      # e.g. dcatapplus: https://.../  ->  dcatapplus: https://.../v0.5.0/
-      #
-      # NOT committed to git — source stays with the base (unversioned) prefix.
-      # -----------------------------------------------------------------------
-      - name: Freeze dcatapplus prefix to current version tag
-        if: github.ref_type == 'tag' && github.event_name == 'push'
-        run: |
-          python3 - <<'EOF'
-          import pathlib, sys
-          tag = "${{ github.ref_name }}"
-          base = "https://HendrikBorgelt.github.io/test_dcat_ap_plus_versioning_freeze"
-          schema_dir = pathlib.Path("src/dcat_ap_plus/schema")
-          changed = []
-          for f in schema_dir.glob("*.yaml"):
-              text = f.read_text(encoding="utf-8")
-              old = f"dcatapplus: {base}/\n"
-              new = f"dcatapplus: {base}/{tag}/\n"
-              if old in text:
-                  f.write_text(text.replace(old, new), encoding="utf-8")
-                  changed.append(f.name)
-          if changed:
-              print(f"Froze dcatapplus prefix to {tag} in: {', '.join(changed)}")
-          else:
-              print(f"Warning: dcatapplus prefix base '{base}/' not found in schema files")
-          EOF
 
       - name: Generate schema documentation
         run: |
@@ -122,4 +87,3 @@ jobs:
         run: |
           uv run mike deploy --push --update-aliases ${{ github.ref_name }} latest
           uv run mike set-default latest --push
-
